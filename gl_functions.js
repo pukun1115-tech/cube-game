@@ -126,8 +126,6 @@ export function create_texture(gl, source) {
                 img
             );
 
-            gl.generateMipmap(gl.TEXTURE_2D);
-
             gl.bindTexture(gl.TEXTURE_2D, null);
 
             resolve(tex);
