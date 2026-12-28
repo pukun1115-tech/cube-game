@@ -56,7 +56,7 @@ setupSetAttribute(getAttributeLocations(gl, program), getAttributeStrides());
 const uniformLocations = getUniformLocations(gl, program);
 
 const [blockTexture] = await Promise.all([
-    createTexture(gl, "../..//resources/images/block_texture.png")
+    createTexture(gl, "../../resources/images/block_texture.png")
 ]);
 gl.activeTexture(gl.TEXTURE0);
 gl.uniform1i(uniformLocations["texture"], 0);
