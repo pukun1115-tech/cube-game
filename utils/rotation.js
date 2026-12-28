@@ -1,0 +1,42 @@
+/**
+ * @description 度数からラジアンに変換
+ * @param {number} d
+ * @returns {number}
+ */
+export function deg2rad(d) {
+    return d * (Math.PI / 180);
+}
+
+/**
+ * @description 3次元ベクトルをx軸, y軸, z軸の順に反時計回りに回転
+ * @param {Vec3} vector
+ * @param {Vec3} rotation
+ * @returns {Vec3}
+ */
+export function rotateVectorXYZ(vector, rotation) {
+    const { x: rx, y: ry, z: rz } = rotation;
+
+    const cosx = Math.cos(rx);
+    const sinx = Math.sin(rx);
+    const cosy = Math.cos(ry);
+    const siny = Math.sin(ry);
+    const cosz = Math.cos(rz);
+    const sinz = Math.sin(rz);
+
+    //x
+    const x1 = vector.x;
+    const y1 = vector.y * cosx - vector.z * sinx;
+    const z1 = vector.y * sinx + vector.z * cosx;
+
+    //y
+    const x2 = z1 * siny + x1 * cosy;
+    const y2 = y1;
+    const z2 = z1 * cosy - x1 * siny;
+
+    //z
+    return {
+        x: x2 * cosz - y2 * sinz,
+        y: x2 * sinz + y2 * cosz,
+        z: z2,
+    };
+}

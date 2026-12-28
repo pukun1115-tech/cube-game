@@ -4,7 +4,7 @@
  * @param {"vertex" | "fragment"} type
  * @returns {WebGLShader | null}
  */
-export function create_shader(gl, source, type) {
+export function createShader(gl, source, type) {
     /** @type {WebGLShader | null} */
     let shader = null;
 
@@ -12,13 +12,10 @@ export function create_shader(gl, source, type) {
         shader = gl.createShader(gl.VERTEX_SHADER);
     } else if (type === "fragment") {
         shader = gl.createShader(gl.FRAGMENT_SHADER);
-    } else {
-        console.error("cannot create shader. type: " + type);
-        return null;
     }
 
     if (shader === null) {
-        console.error("cannot create shader. type: " + type);
+        console.error(`cannot create shader. type: ${type}`);
         return null;
     }
 
@@ -39,7 +36,7 @@ export function create_shader(gl, source, type) {
  * @param {WebGLShader} fs
  * @returns {WebGLProgram | null}
  */
-export function create_program(gl, vs, fs) {
+export function createProgram(gl, vs, fs) {
     /** @type {WebGLProgram | null} */
     const program = gl.createProgram();
     if (program === null) {
@@ -65,7 +62,7 @@ export function create_program(gl, vs, fs) {
  * @param {Array<number> | Float32Array} data
  * @returns {WebGLBuffer | null}
  */
-export function create_vbo(gl, data) {
+export function createVbo(gl, data) {
     /** @type {WebGLBuffer | null} */
     const vbo = gl.createBuffer();
     if (vbo === null) {
@@ -85,7 +82,7 @@ export function create_vbo(gl, data) {
  * @param {Array<number> | Uint16Array} data 
  * @returns {WebGLBuffer | null}
  */
-export function create_ibo(gl, data) {
+export function createIbo(gl, data) {
     /** @type {WebGLBuffer | null} */
     const ibo = gl.createBuffer();
     if (ibo === null) {
@@ -102,37 +99,46 @@ export function create_ibo(gl, data) {
 /**
  * @param {WebGLRenderingContext} gl
  * @param {string} source
- * @returns {void}
+ * @returns {Promise<WebGLTexture>}
  */
-export function create_texture(gl, source) {
+export function createTexture(gl, source) {
     return new Promise((resolve, reject) => {
         const img = new Image();
 
         img.onload = () => {
-            const tex = gl.createTexture();
+            try {
+                const tex = gl.createTexture();
 
-            if (tex === null) {
-                reject(new Error("cannot create texture"));
+                if (tex === null) {
+                    reject(new Error("cannot create texture."));
+                    return;
+                }
+
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+
+                gl.texImage2D(
+                    gl.TEXTURE_2D,
+                    0,
+                    gl.RGBA,
+                    gl.RGBA,
+                    gl.UNSIGNED_BYTE,
+                    img
+                );
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST);
+                gl.generateMipmap(gl.TEXTURE_2D);
+
+                gl.bindTexture(gl.TEXTURE_2D, null);
+
+                resolve(tex);
+            } catch (err) {
+                reject(err);
             }
-
-            gl.bindTexture(gl.TEXTURE_2D, tex);
-
-            gl.texImage2D(
-                gl.TEXTURE_2D,
-                0,
-                gl.RGBA,
-                gl.RGBA,
-                gl.UNSIGNED_BYTE,
-                img
-            );
-
-            gl.bindTexture(gl.TEXTURE_2D, null);
-
-            resolve(tex);
         };
 
         img.onerror = () => {
-            reject(new Error(`failed to load texture: ${source}`));
+            reject(new Error(`failed to load texture. source: ${source}`));
         };
 
         img.src = source;
@@ -140,16 +146,36 @@ export function create_texture(gl, source) {
 }
 
 /**
+ * @type {Record<string, number> | null}
+ */
+let attLocations = null;
+/**
+ * @type {Record<string, number> | null}
+ */
+let attStrides = null;
+
+/**
+ * @param {Record<string, number>} locations
+ * @param {Record<string, number>} strides
+ */
+export function setupSetAttribute(locations, strides) {
+    attLocations = locations;
+    attStrides = strides;
+}
+
+/**
  * @param {WebGLRenderingContext} gl
  * @param {Record<string, WebGLBuffer>} vbos
- * @param {Record<string, number>} att_location
- * @param {Record<string, number>} att_stride
  * @returns {void}
  */
-export function set_attribute(gl, vbos, att_location, att_stride) {
-    for (const key of Object.keys(att_location)) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, vbos[key]);
-        gl.enableVertexAttribArray(att_location[key]);
-        gl.vertexAttribPointer(att_location[key], att_stride[key], gl.FLOAT, false, 0, 0);
+export function setAttribute(gl, vbos) {
+    if (attLocations === null || attStrides === null) {
+        return;
     }
+    for (const key of Object.keys(vbos)) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbos[key]);
+        gl.enableVertexAttribArray(attLocations[key]);
+        gl.vertexAttribPointer(attLocations[key], attStrides[key], gl.FLOAT, false, 0, 0);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
 }

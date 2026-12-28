@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+        "checkJs": true,
+        "target": "ESNext",
+        "module": "ESNext",
+        "paths": {
+            "@/*": [
+                "./*"
+            ]
+        }
+    }
+}

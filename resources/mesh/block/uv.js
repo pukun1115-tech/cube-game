@@ -1,0 +1,70 @@
+/**
+ * @typedef {[number, number]} TileCoord
+ */
+
+/**
+ * @typedef {[number, number, number, number, number, number, number, number]} FaceUV
+ */
+
+/**
+ * @typedef {Object} BlockUV
+ * @property {FaceUV} top
+ * @property {FaceUV} bottom
+ * @property {FaceUV} front
+ * @property {FaceUV} back
+ * @property {FaceUV} right
+ * @property {FaceUV} left
+ */
+
+const BLOCK_ATLAS_SIZE = 128;
+const BLOCK_TILE_SIZE = 8;
+const TILE_UV_SIZE = BLOCK_TILE_SIZE / BLOCK_ATLAS_SIZE;
+
+/**
+ * @param {TileCoord} pos
+ * @returns {FaceUV}
+ */
+function getFaceUV([x, y]) {
+    const epsilon = 0.1 / BLOCK_ATLAS_SIZE;
+    const u0 = x * TILE_UV_SIZE + epsilon;
+    const u1 = (x + 1) * TILE_UV_SIZE - epsilon;
+    const v0 = y * TILE_UV_SIZE + epsilon;
+    const v1 = (y + 1) * TILE_UV_SIZE - epsilon;
+
+    return [
+        u0, v1,
+        u1, v1,
+        u1, v0,
+        u0, v0
+    ];
+}
+
+/**
+ * @param {object} faces
+ * @param {TileCoord} faces.top
+ * @param {TileCoord} [faces.bottom=faces.top]
+ * @param {TileCoord} [faces.front=faces.top]
+ * @param {TileCoord} [faces.back=faces.front]
+ * @param {TileCoord} [faces.right=faces.back]
+ * @param {TileCoord} [faces.left=faces.right]
+ * @returns {BlockUV}
+ */
+function createBlockUV({ top, bottom = top, front = top, back = front, right = back, left = right }) {
+    return {
+        "top": getFaceUV(top),
+        "bottom": getFaceUV(bottom),
+        "front": getFaceUV(front),
+        "back": getFaceUV(back),
+        "right": getFaceUV(right),
+        "left": getFaceUV(left)
+    };
+}
+
+/**
+ * @type {Map<number, BlockUV>}
+ */
+export const BLOCK_UVS = new Map([
+    [1, createBlockUV({ top: [2, 0] })],
+    [2, createBlockUV({ top: [0, 0], bottom: [2, 0], front: [1, 0] })],
+    [3, createBlockUV({ top: [3, 0] })]
+]);

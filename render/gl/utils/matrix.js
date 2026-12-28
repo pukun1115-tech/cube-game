@@ -1,4 +1,4 @@
-export class Mat4 {
+export default class Mat4 {
     /**
      * @param {Float32Array} out
      * @param {Float32Array} mat
