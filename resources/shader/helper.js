@@ -29,5 +29,5 @@ export function getUniformLocations(gl, prg) {
     return {
         "mvp_matrix": gl.getUniformLocation(prg, "mvp_matrix"),
         "texture": gl.getUniformLocation(prg, "texture"),
-    }
+    };
 }
