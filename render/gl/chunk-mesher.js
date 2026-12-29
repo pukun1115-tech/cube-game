@@ -6,12 +6,7 @@ import { BLOCK_UVS } from "@/resources/mesh/block/uv.js";
 /**
  * @param {WebGLRenderingContext} gl
  * @param {Chunk} c
- * @returns {{
- * indexCount: number,
- * ibo: WebGLBuffer,
- * positionVbo: WebGLBuffer,
- * textureCoordVbo: WebGLBuffer
- * }}
+ * @returns {{ indexCount: number,ibo: WebGLBuffer,positionVbo: WebGLBuffer,textureCoordVbo: WebGLBuffer } | null}
  */
 export function generateChunkMesh(gl, c) {
     let indexCount = 0;
@@ -144,8 +139,7 @@ export function generateChunkMesh(gl, c) {
         textureCoordVbo: createVbo(gl, texCoord)
     };
     if (result.ibo === null || result.positionVbo === null || result.textureCoordVbo === null) {
-        throw new Error();
+        return null;
     }
-    //@ts-ignore
     return result;
 }
