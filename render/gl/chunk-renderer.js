@@ -1,19 +1,13 @@
 import Mat4 from "./utils/matrix.js";
 import { setAttribute } from "./utils/gl.js";
 import { generateChunkMesh } from "./chunk-mesher.js";
-
 /** @import {Chunk} from "@/game/world/chunk.js" */
 
 const mMatrix = Mat4.identity(Mat4.create());
 const mvpMatrix = Mat4.identity(Mat4.create());
 
 /**
- * @type {Map<Chunk, {
- * indexCount:number,
- * ibo:WebGLBuffer,
- * positionVbo:WebGLBuffer,
- * textureCoordVbo:WebGLBuffer
- * }>}
+ * @type {Map<Chunk, { indexCount:number, ibo:WebGLBuffer, positionVbo:WebGLBuffer, textureCoordVbo:WebGLBuffer }>}
  */
 const chunkMeshes = new Map();
 
@@ -32,8 +26,11 @@ export function drawChunks(gl, uniformLocations, vpMatrix, chunks) {
     gl.uniformMatrix4fv(uniformLocations["mvp_matrix"], false, mvpMatrix);
     for (const c of chunks.values()) {
         if (!chunkMeshes.has(c) && count < 4) {
-            chunkMeshes.set(c, generateChunkMesh(gl, c));
-            count++;
+            const result = generateChunkMesh(gl, c);
+            if (result !== null) {
+                chunkMeshes.set(c, result);
+                count++;
+            }
         }
         const meshes = chunkMeshes.get(c);
         if (meshes === undefined) { continue; }
