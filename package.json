@@ -1,0 +1,9 @@
+{
+  "name": "cube-game",
+  "scripts": {
+    "check": "tsc -p jsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

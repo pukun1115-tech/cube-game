@@ -132,14 +132,17 @@ export function generateChunkMesh(gl, c) {
         }
     }
 
-    const result = {
-        indexCount,
-        ibo: createIbo(gl, idx),
-        positionVbo: createVbo(gl, pos),
-        textureCoordVbo: createVbo(gl, texCoord)
-    };
-    if (result.ibo === null || result.positionVbo === null || result.textureCoordVbo === null) {
+    const ibo = createIbo(gl, idx);
+    const positionVbo = createVbo(gl, pos);
+    const textureCoordVbo = createVbo(gl, texCoord);
+    if (ibo === null || positionVbo === null || textureCoordVbo === null) {
         return null;
     }
+    const result = {
+        indexCount,
+        ibo,
+        positionVbo,
+        textureCoordVbo
+    };
     return result;
 }
