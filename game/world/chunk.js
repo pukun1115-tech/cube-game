@@ -1,27 +1,10 @@
-import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "../../config.js";
+import { clamp } from "@/utils/utils.js";
+import { PerlinNoise } from "@/utils/perlin_noise.js";
+import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z, SEA_LEVEL } from "@/config.js";
 
-/**
- * @param {number} x
- * @param {number} z
- * @returns {string}
- */
-export function getChunkKey(x, z) {
-    return `${x}_${z}`;
-}
+const pn = new PerlinNoise();
 
-/**
- * @param {string} key
- * @returns {{ x:number, z:number }}
- */
-export function parseChunkKey(key) {
-    const [sx, sz] = key.split("_");
-    return {
-        x: Number(sx),
-        z: Number(sz)
-    }
-}
-
-export class Chunk {
+export default class Chunk {
     /**
      * @param {number} x
      * @param {number} z
@@ -40,14 +23,46 @@ export class Chunk {
         this.generateTerrain();
     }
 
-    generateTerrain() {
-        for (let x = 0; x < CHUNK_SIZE_X; x++) {
-            for (let z = 0; z < CHUNK_SIZE_Z; z++) {
-                for (let y = 0; y < CHUNK_SIZE_Y / 2; y++) {
-                    this.map[x][y][z] = 2;
-                }
-            }
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     */
+    static isWithinBounds(x, y, z) {
+        return (
+            Number.isInteger(x) && Number.isInteger(y) && Number.isInteger(z) &&
+            x >= 0 && y >= 0 && z >= 0 &&
+            x < CHUNK_SIZE_X && y < CHUNK_SIZE_Y && z < CHUNK_SIZE_Z
+        );
+    }
+
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     * @returns {number}
+     */
+    getBlock(x, y, z) {
+        if (!Chunk.isWithinBounds(x, y, z)) {
+            throw new RangeError(`Block coordinates out of bounds: (${x}, ${y}, ${z})`);
         }
+        return this.map[x][y][z];
+    }
+
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     * @param {number} id
+     */
+    setBlock(x, y, z, id) {
+        if (!Chunk.isWithinBounds(x, y, z)) {
+            throw new RangeError(`Block coordinates out of bounds: (${x}, ${y}, ${z})`);
+        }
+        if (y === 0 && id !== 4) {
+            return;
+        }
+        this.map[x][y][z] = id;
     }
 
     /**
@@ -56,9 +71,41 @@ export class Chunk {
      * @param {number} z
      */
     isAir(x, y, z) {
-        if (x < 0 || y < 0 || z < 0 || x >= CHUNK_SIZE_X || y >= CHUNK_SIZE_Y || z >= CHUNK_SIZE_Z) {
+        if (!Chunk.isWithinBounds(x, y, z)) {
             return true;
         }
         return (this.map[x][y][z] === 0);
+    }
+
+    generateTerrain() {
+        const scale = 0.01;
+        for (let x = 0; x < CHUNK_SIZE_X; x++) {
+            for (let z = 0; z < CHUNK_SIZE_Z; z++) {
+                const wx = this.x * CHUNK_SIZE_X + x;
+                const wz = this.z * CHUNK_SIZE_Z + z;
+                const stoneHeight = clamp((SEA_LEVEL + Math.floor(pn.fbm(wx * scale, wz * scale) * 64) + 8), 0, CHUNK_SIZE_Y - 1);
+                for (let y = 0; y <= stoneHeight; y++) {
+                    this.setBlock(x, y, z, 3);
+                }
+                if (stoneHeight >= SEA_LEVEL - 8 && stoneHeight < SEA_LEVEL + 32) {
+                    const isSea = stoneHeight <= SEA_LEVEL;
+                    if (isSea) {
+                        for (let y = stoneHeight - 2; y <= stoneHeight; y++) {
+                            if (Chunk.isWithinBounds(x, y, z)) {
+                                this.setBlock(x, y, z, 5);
+                            }
+                        }
+                    } else {
+                        for (let y = stoneHeight - 2; y <= stoneHeight - 1; y++) {
+                            if (Chunk.isWithinBounds(x, y, z)) {
+                                this.setBlock(x, y, z, 1);
+                            }
+                        }
+                        this.setBlock(x, stoneHeight, z, 2);
+                    }
+                }
+                this.setBlock(x, 0, z, 4);
+            }
+        }
     }
 }

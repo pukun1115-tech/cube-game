@@ -1,12 +1,12 @@
 import { createVbo, createIbo } from "./utils/gl.js";
 import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "@/config.js";
 import { BLOCK_UVS } from "@/resources/mesh/block/uv.js";
-/** @import { Chunk } from "@/game/world/chunk.js" */
+/** @import Chunk from "@/game/world/chunk.js" */
 
 /**
  * @param {WebGLRenderingContext} gl
  * @param {Chunk} c
- * @returns {{ indexCount: number,ibo: WebGLBuffer,positionVbo: WebGLBuffer,textureCoordVbo: WebGLBuffer } | null}
+ * @returns {{ indexCount: number, ibo: WebGLBuffer, positionVbo: WebGLBuffer, textureCoordVbo: WebGLBuffer } | null}
  */
 export function generateChunkMesh(gl, c) {
     let indexCount = 0;

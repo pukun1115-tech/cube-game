@@ -10,7 +10,7 @@ import { vertexShaderSource } from "@/resources/shader/vertex.js";
 import { fragmentShaderSource } from "@/resources/shader/fragment.js";
 import { getAttributeLocations, getAttributeStrides, getUniformLocations } from "@/resources/shader/helper.js";
 import { drawChunks } from "./chunk-renderer.js";
-/** @import {Chunk} from "@/game/world/chunk.js" */
+/** @import Chunk from "@/game/world/chunk.js" */
 
 const glCanvas = /** @type {HTMLCanvasElement} */(document.getElementById("gl-canvas"));
 const gl = /** @type {WebGLRenderingContext} */(glCanvas.getContext("webgl"));
@@ -18,11 +18,12 @@ if (gl === null) {
     throw new Error("cannot get webgl rendering context.");
 }
 
+gl.clearColor(1.0, 1.0, 1.0, 1.0);
 gl.enable(gl.DEPTH_TEST);
+gl.clearDepth(1.0);
 gl.enable(gl.CULL_FACE);
 gl.frontFace(gl.CCW);
-gl.clearColor(1.0, 1.0, 1.0, 1.0);
-gl.clearDepth(1.0);
+gl.enable(gl.BLEND);
 
 /**
  * @param {WebGLRenderingContext} gl

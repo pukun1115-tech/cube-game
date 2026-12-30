@@ -1,7 +1,7 @@
 import Mat4 from "./utils/matrix.js";
 import { setAttribute } from "./utils/gl.js";
 import { generateChunkMesh } from "./chunk-mesher.js";
-/** @import {Chunk} from "@/game/world/chunk.js" */
+/** @import Chunk from "@/game/world/chunk.js" */
 
 const mMatrix = Mat4.identity(Mat4.create());
 const mvpMatrix = Mat4.identity(Mat4.create());
