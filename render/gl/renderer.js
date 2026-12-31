@@ -9,7 +9,7 @@ import {
 import { vertexShaderSource } from "@/resources/shader/vertex.js";
 import { fragmentShaderSource } from "@/resources/shader/fragment.js";
 import { getAttributeLocations, getAttributeStrides, getUniformLocations } from "@/resources/shader/helper.js";
-import { drawChunks } from "./chunk-renderer.js";
+import { drawChunks, drawTransparentChunks } from "./chunk-renderer.js";
 /** @import Chunk from "@/game/world/chunk.js" */
 
 const glCanvas = /** @type {HTMLCanvasElement} */(document.getElementById("gl-canvas"));
@@ -23,7 +23,6 @@ gl.enable(gl.DEPTH_TEST);
 gl.clearDepth(1.0);
 gl.enable(gl.CULL_FACE);
 gl.frontFace(gl.CCW);
-gl.enable(gl.BLEND);
 
 /**
  * @param {WebGLRenderingContext} gl
@@ -124,4 +123,14 @@ export function glDraw(pos, chunks) {
 
     gl.bindTexture(gl.TEXTURE_2D, blockTexture);
     drawChunks(gl, uniformLocations, vpMatrix, chunks);
+
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    drawTransparentChunks(gl, uniformLocations, vpMatrix, chunks, pos);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.CULL_FACE);
+
 }

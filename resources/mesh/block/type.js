@@ -8,3 +8,19 @@ export const BLOCK_TYPES = new Map([
     [5, "sand"],
     [6, "water"]
 ]);
+
+/**
+ * @param {number} id
+ * @returns {boolean}
+ */
+export function isOpaqueBlockId(id) {
+    return id !== 0 && id !== 6;
+}
+
+/**
+ * @param {number} id
+ * @returns {boolean}
+ */
+export function isTransparentBlockId(id) {
+    return id === 6;
+}

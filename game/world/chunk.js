@@ -42,7 +42,7 @@ export default class Chunk {
      * @param {number} z
      * @returns {number}
      */
-    getBlock(x, y, z) {
+    getBlockId(x, y, z) {
         if (!Chunk.isWithinBounds(x, y, z)) {
             throw new RangeError(`Block coordinates out of bounds: (${x}, ${y}, ${z})`);
         }
@@ -88,8 +88,8 @@ export default class Chunk {
                     this.setBlock(x, y, z, 3);
                 }
                 if (stoneHeight >= SEA_LEVEL - 8 && stoneHeight < SEA_LEVEL + 32) {
-                    const isSea = stoneHeight <= SEA_LEVEL;
-                    if (isSea) {
+                    const isSand = stoneHeight <= SEA_LEVEL + 3;
+                    if (isSand) {
                         for (let y = stoneHeight - 2; y <= stoneHeight; y++) {
                             if (Chunk.isWithinBounds(x, y, z)) {
                                 this.setBlock(x, y, z, 5);
@@ -102,6 +102,12 @@ export default class Chunk {
                             }
                         }
                         this.setBlock(x, stoneHeight, z, 2);
+                    }
+                }
+                const isSea = stoneHeight <= SEA_LEVEL;
+                if (isSea) {
+                    for (let y = stoneHeight + 1; y <= SEA_LEVEL; y++) {
+                        this.setBlock(x, y, z, 6);
                     }
                 }
                 this.setBlock(x, 0, z, 4);

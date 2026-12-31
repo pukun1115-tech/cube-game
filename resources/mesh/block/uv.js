@@ -17,19 +17,18 @@
  */
 
 const BLOCK_ATLAS_SIZE = 128;
-const BLOCK_TILE_SIZE = 8;
-const TILE_UV_SIZE = BLOCK_TILE_SIZE / BLOCK_ATLAS_SIZE;
+const BLOCK_TILE_SIZE = 8 / BLOCK_ATLAS_SIZE;
+const MARGIN = 1 / BLOCK_ATLAS_SIZE;
 
 /**
  * @param {TileCoord} pos
  * @returns {FaceUV}
  */
 function getFaceUV([x, y]) {
-    const epsilon = 0.1 / BLOCK_ATLAS_SIZE;
-    const u0 = x * TILE_UV_SIZE + epsilon;
-    const u1 = (x + 1) * TILE_UV_SIZE - epsilon;
-    const v0 = y * TILE_UV_SIZE + epsilon;
-    const v1 = (y + 1) * TILE_UV_SIZE - epsilon;
+    const u0 = x * (BLOCK_TILE_SIZE + 2 * MARGIN) + MARGIN;
+    const u1 = (x + 1) * (BLOCK_TILE_SIZE + 2 * MARGIN) - MARGIN;
+    const v0 = y * (BLOCK_TILE_SIZE + 2 * MARGIN) + MARGIN;
+    const v1 = (y + 1) * (BLOCK_TILE_SIZE + 2 * MARGIN) - MARGIN;
 
     return [
         u0, v1,
@@ -68,5 +67,6 @@ export const BLOCK_UVS = new Map([
     [2, createBlockUV({ top: [0, 0], bottom: [2, 0], front: [1, 0] })],
     [3, createBlockUV({ top: [3, 0] })],
     [4, createBlockUV({ top: [4, 0] })],
-    [5, createBlockUV({ top: [5, 0] })]
+    [5, createBlockUV({ top: [5, 0] })],
+    [6, createBlockUV({ top: [6, 0] })]
 ]);
