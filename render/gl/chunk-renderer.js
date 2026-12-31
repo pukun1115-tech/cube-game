@@ -24,7 +24,7 @@ let count = 0;
  * @param {Float32Array} vpMatrix
  * @param {Map<string, Chunk>} chunks
  */
-export function drawChunks(gl, uniformLocations, vpMatrix, chunks) {
+export function drawOpaqueChunks(gl, uniformLocations, vpMatrix, chunks) {
     count = 0;
     Mat4.identity(mMatrix);
     Mat4.multiply(mvpMatrix, vpMatrix, mMatrix);

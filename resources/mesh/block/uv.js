@@ -68,5 +68,7 @@ export const BLOCK_UVS = new Map([
     [3, createBlockUV({ top: [3, 0] })],
     [4, createBlockUV({ top: [4, 0] })],
     [5, createBlockUV({ top: [5, 0] })],
-    [6, createBlockUV({ top: [6, 0] })]
+    [6, createBlockUV({ top: [6, 0] })],
+    [7, createBlockUV({ top: [7, 0] })],
+    [8, createBlockUV({ top: [8, 0], front: [9, 0] })]
 ]);

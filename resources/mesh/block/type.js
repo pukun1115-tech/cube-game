@@ -6,7 +6,9 @@ export const BLOCK_TYPES = new Map([
     [3, "stone"],
     [4, "bedrock"],
     [5, "sand"],
-    [6, "water"]
+    [6, "water"],
+    [7, "leaves"],
+    [8, "log"]
 ]);
 
 /**

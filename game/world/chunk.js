@@ -19,8 +19,6 @@ export default class Chunk {
                 });
             });
         });
-
-        this.generateTerrain();
     }
 
     /**

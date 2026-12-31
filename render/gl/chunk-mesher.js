@@ -1,31 +1,9 @@
 import { createVbo, createIbo } from "./utils/gl.js";
 import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "@/config.js";
-import { getChunkKey } from "@/game/world/world.js";
+import { getBlockAtWorld } from "@/game/world/world.js";
 import { isOpaqueBlockId, isTransparentBlockId } from "@/resources/mesh/block/type.js";
 import { BLOCK_UVS } from "@/resources/mesh/block/uv.js";
 /** @import Chunk from "@/game/world/chunk.js" */
-
-/**
- * @param {number} wx
- * @param {number} wy
- * @param {number} wz
- * @param {Map<string, Chunk>} chunks
- * @returns {number}
- */
-function getBlockAtWorld(wx, wy, wz, chunks) {
-    if (wy === -1 || wy === CHUNK_SIZE_Y) {
-        return 0;
-    }
-    const cx = Math.floor(wx / CHUNK_SIZE_X);
-    const cz = Math.floor(wz / CHUNK_SIZE_Z);
-    const c = chunks.get(getChunkKey(cx, cz));
-    if (c === undefined) {
-        return 0;
-    }
-    const lx = wx - cx * CHUNK_SIZE_X;
-    const lz = wz - cz * CHUNK_SIZE_Z;
-    return c.getBlockId(lx, wy, lz);
-}
 
 /**
  * @type {Array<{ dx: number, dy: number, dz: number, uv: "front" | "back" | "right" | "left" | "top" | "bottom", vertices: Array<[number, number, number]> }>}
@@ -68,7 +46,7 @@ export function generateChunkOpaqueMesh(gl, chunks, c) {
                 }
 
                 for (const face of faces) {
-                    const neighborId = getBlockAtWorld(wx + face.dx, y + face.dy, wz + face.dz, chunks);
+                    const neighborId = getBlockAtWorld(wx + face.dx, y + face.dy, wz + face.dz);
                     const visible = !isOpaqueBlockId(neighborId);
                     if (!visible) {
                         continue;
@@ -129,7 +107,7 @@ export function generateChunkTransparentMesh(gl, chunks, c) {
                 }
 
                 for (const face of faces) {
-                    const neighborId = getBlockAtWorld(wx + face.dx, y + face.dy, wz + face.dz, chunks);
+                    const neighborId = getBlockAtWorld(wx + face.dx, y + face.dy, wz + face.dz);
                     const visible = neighborId === 0 || (isTransparentBlockId(neighborId) && blockId !== neighborId);
                     if (!visible) {
                         continue;
@@ -138,8 +116,10 @@ export function generateChunkTransparentMesh(gl, chunks, c) {
                     for (const [vx, vy, vz] of face.vertices) {
                         pos.push(wx + vx, y + vy, wz + vz);
                     }
-                    idx.push(idxOffset + 0, idxOffset + 1, idxOffset + 2);
-                    idx.push(idxOffset + 0, idxOffset + 2, idxOffset + 3);
+                    idx.push(
+                        idxOffset + 0, idxOffset + 1, idxOffset + 2,
+                        idxOffset + 0, idxOffset + 2, idxOffset + 3
+                    );
                     texCoord.push(...blockUV[face.uv]);
 
                     idxOffset += 4;
