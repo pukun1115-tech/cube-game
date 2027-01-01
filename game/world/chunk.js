@@ -1,8 +1,6 @@
 import { clamp } from "@/utils/utils.js";
-import { PerlinNoise } from "@/utils/perlin_noise.js";
 import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z, SEA_LEVEL } from "@/config.js";
-
-const pn = new PerlinNoise();
+/** @import { PerlinNoise } from "@/utils/perlin_noise" */;
 
 export default class Chunk {
     /**
@@ -75,8 +73,11 @@ export default class Chunk {
         return (this.map[x][y][z] === 0);
     }
 
-    generateTerrain() {
-        const scale = 0.01;
+    /**
+     * @param {PerlinNoise} pn
+     * @param {number} scale
+     */
+    generateTerrain(pn, scale) {
         for (let x = 0; x < CHUNK_SIZE_X; x++) {
             for (let z = 0; z < CHUNK_SIZE_Z; z++) {
                 const wx = this.x * CHUNK_SIZE_X + x;

@@ -2,8 +2,8 @@ import { deg2rad } from "@/utils/rotation.js";
 import { PLAYER_MOVE_SPEED } from "@/config.js";
 
 const player = {
-    pos: { x: 0, y: 150, z: 0 },
-    rot: { x: 80, y: 0, z: 0 }
+    pos: { x: -32, y: 128, z: -32 },
+    rot: { x: 60, y: 60, z: 0 }
 };
 export function getPlayer() {
     return structuredClone(player);
