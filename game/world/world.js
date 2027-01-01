@@ -2,7 +2,7 @@ import { PerlinNoise } from "@/utils/perlin_noise.js";
 import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "@/config.js";
 import Chunk from "./chunk.js";
 
-const pn = new PerlinNoise();
+const pn = new PerlinNoise(1);
 
 /**
  * @param {number} x
