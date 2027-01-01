@@ -19,11 +19,10 @@ const faces = [
 
 /**
  * @param {WebGLRenderingContext} gl
- * @param {Map<string, Chunk>} chunks
  * @param {Chunk} c
  * @returns {{ indexCount: number, ibo: WebGLBuffer, positionVbo: WebGLBuffer, textureCoordVbo: WebGLBuffer } | null}
  */
-export function generateChunkOpaqueMesh(gl, chunks, c) {
+export function generateChunkOpaqueMesh(gl, c) {
     let indexCount = 0;
     let idxOffset = 0;
     const pos = [];
@@ -80,11 +79,10 @@ export function generateChunkOpaqueMesh(gl, chunks, c) {
 
 /**
  * @param {WebGLRenderingContext} gl
- * @param {Map<string, Chunk>} chunks
  * @param {Chunk} c
  * @returns {{ indexCount: number, ibo: WebGLBuffer, positionVbo: WebGLBuffer, textureCoordVbo: WebGLBuffer } | null}
  */
-export function generateChunkTransparentMesh(gl, chunks, c) {
+export function generateChunkTransparentMesh(gl, c) {
     let indexCount = 0;
     let idxOffset = 0;
     const pos = [];

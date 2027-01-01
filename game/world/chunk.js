@@ -8,9 +8,15 @@ export default class Chunk {
      * @param {number} z
      */
     constructor(x, z) {
+        this.shouldRegenerateOpaqueMesh = true;
+        this.shouldRegenerateTransparentMesh = true;
         this.x = x;
         this.z = z;
-        this.map = Array.from({ length: CHUNK_SIZE_X }, () => {
+        this.map = this.initMap();
+    }
+
+    initMap() {
+        return Array.from({ length: CHUNK_SIZE_X }, () => {
             return Array.from({ length: CHUNK_SIZE_Y }, () => {
                 return Array.from({ length: CHUNK_SIZE_Z }, () => {
                     return 0;
@@ -78,6 +84,7 @@ export default class Chunk {
      * @param {number} scale
      */
     generateTerrain(pn, scale) {
+        this.map = this.initMap();
         for (let x = 0; x < CHUNK_SIZE_X; x++) {
             for (let z = 0; z < CHUNK_SIZE_Z; z++) {
                 const wx = this.x * CHUNK_SIZE_X + x;

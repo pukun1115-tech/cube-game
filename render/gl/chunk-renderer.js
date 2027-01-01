@@ -30,10 +30,18 @@ export function drawOpaqueChunks(gl, uniformLocations, vpMatrix, chunks) {
     Mat4.multiply(mvpMatrix, vpMatrix, mMatrix);
     gl.uniformMatrix4fv(uniformLocations["mvp_matrix"], false, mvpMatrix);
     for (const c of chunks.values()) {
-        if (!opaqueChunkMeshes.has(c) && count < 2) {
-            const result = generateChunkOpaqueMesh(gl, chunks, c);
+        if (c.shouldRegenerateOpaqueMesh && count < 2) {
+            const nMesh = opaqueChunkMeshes.get(c);
+            if (nMesh !== undefined) {
+                gl.deleteBuffer(nMesh.ibo);
+                gl.deleteBuffer(nMesh.positionVbo);
+                gl.deleteBuffer(nMesh.textureCoordVbo);
+                opaqueChunkMeshes.delete(c);
+            }
+            const result = generateChunkOpaqueMesh(gl, c);
             if (result !== null) {
                 opaqueChunkMeshes.set(c, result);
+                c.shouldRegenerateOpaqueMesh = false;
                 count++;
             }
         }
@@ -72,10 +80,18 @@ export function drawTransparentChunks(gl, uniformLocations, vpMatrix, chunks, ca
     });
 
     for (const c of sortedChunks) {
-        if (!transparentChunkMeshes.has(c) && count < 2) {
-            const result = generateChunkTransparentMesh(gl, chunks, c);
+        if (c.shouldRegenerateTransparentMesh && count < 2) {
+            const nMesh = transparentChunkMeshes.get(c);
+            if (nMesh !== undefined) {
+                gl.deleteBuffer(nMesh.ibo);
+                gl.deleteBuffer(nMesh.positionVbo);
+                gl.deleteBuffer(nMesh.textureCoordVbo);
+                transparentChunkMeshes.delete(c);
+            }
+            const result = generateChunkTransparentMesh(gl, c);
             if (result !== null) {
                 transparentChunkMeshes.set(c, result);
+                c.shouldRegenerateTransparentMesh = false;
                 count++;
             }
         }
