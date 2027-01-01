@@ -30,7 +30,7 @@ export function drawOpaqueChunks(gl, uniformLocations, vpMatrix, chunks) {
     Mat4.multiply(mvpMatrix, vpMatrix, mMatrix);
     gl.uniformMatrix4fv(uniformLocations["mvp_matrix"], false, mvpMatrix);
     for (const c of chunks.values()) {
-        if (c.shouldRegenerateOpaqueMesh && count < 2) {
+        if (c.shouldRegenerateOpaqueMesh && count < 1) {
             const nMesh = opaqueChunkMeshes.get(c);
             if (nMesh !== undefined) {
                 gl.deleteBuffer(nMesh.ibo);
@@ -80,7 +80,7 @@ export function drawTransparentChunks(gl, uniformLocations, vpMatrix, chunks, ca
     });
 
     for (const c of sortedChunks) {
-        if (c.shouldRegenerateTransparentMesh && count < 2) {
+        if (c.shouldRegenerateTransparentMesh && count < 1) {
             const nMesh = transparentChunkMeshes.get(c);
             if (nMesh !== undefined) {
                 gl.deleteBuffer(nMesh.ibo);
