@@ -1,20 +1,55 @@
+import { clamp } from "@/utils/utils.js";
 import { deg2rad } from "@/utils/rotation.js";
 import { PLAYER_MOVE_SPEED } from "@/config.js";
 
 const player = {
-    pos: { x: -32, y: 256, z: -32 },
+    pos: { x: -32, y: 128, z: -32 },
     rot: { x: 60, y: 60, z: 0 }
 };
 export function getPlayer() {
     return structuredClone(player);
 }
 
-/**
- * @type {Record<string, boolean>}
- */
+//addEventListener
+const glCanvas = /** @type {HTMLCanvasElement} */(document.getElementById("gl-canvas"));
+document.addEventListener("contextmenu", (e) => { e.preventDefault(); });
+glCanvas.addEventListener("click", () => { glCanvas.requestPointerLock() });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { document.exitPointerLock(); } });
+document.addEventListener("blur", () => { document.exitPointerLock(); });
+
+/** @type {Record<string, boolean>} */
 const keyInputs = {};
 window.addEventListener("keydown", (e) => { keyInputs[e.code] = true; });
 window.addEventListener("keyup", (e) => { keyInputs[e.code] = false; });
+
+/** @type {{ left: boolean, right: boolean, movement: { x: number, y: number } }} */
+const mouseInputs = { left: false, right: false, movement: { x: 0, y: 0 } };
+glCanvas.addEventListener("mousedown", (e) => {
+    if (document.pointerLockElement === glCanvas) {
+        if (e.button === 0) {
+            mouseInputs.left = true;
+        }
+        if (e.button === 2) {
+            mouseInputs.right = true;
+        }
+    }
+});
+glCanvas.addEventListener("mouseup", (e) => {
+    if (document.pointerLockElement === glCanvas) {
+        if (e.button === 0) {
+            mouseInputs.left = false;
+        }
+        if (e.button === 2) {
+            mouseInputs.right = false;
+        }
+    }
+});
+glCanvas.addEventListener("mousemove", (e) => {
+    if (document.pointerLockElement === glCanvas) {
+        mouseInputs.movement.x += e.movementX;
+        mouseInputs.movement.y += e.movementY;
+    }
+});
 
 /**
  * @param {number} currentTime 
@@ -40,22 +75,13 @@ export function update(currentTime, lastTime) {
         player.pos.x += -PLAYER_MOVE_SPEED * deltaTime * cosy;
         player.pos.z += PLAYER_MOVE_SPEED * deltaTime * siny;
     }
-    if (keyInputs["KeyQ"]) {
+    if (keyInputs["KeyQ"] || keyInputs["ShiftLeft"]) {
         player.pos.y -= PLAYER_MOVE_SPEED * deltaTime;
     }
-    if (keyInputs["KeyE"]) {
+    if (keyInputs["KeyE"] || keyInputs["Space"]) {
         player.pos.y += PLAYER_MOVE_SPEED * deltaTime;
     }
-    if (keyInputs["ArrowRight"] === true) {
-        player.rot.y--;
-    }
-    if (keyInputs["ArrowLeft"] === true) {
-        player.rot.y++;
-    }
-    if (keyInputs["ArrowUp"] === true) {
-        player.rot.x--;
-    }
-    if (keyInputs["ArrowDown"] === true) {
-        player.rot.x++;
-    }
+    player.rot.x = clamp(player.rot.x + mouseInputs.movement.y * 0.15, -89.9, 89.9);
+    player.rot.y -= mouseInputs.movement.x * 0.15;
+    mouseInputs.movement = { x: 0, y: 0 };
 }

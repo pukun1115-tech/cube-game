@@ -10,16 +10,3 @@ body {
     left: 0;
     z-index: 0;
 }
-
-#seed {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    display: flex;
-    gap: 16px;
-}
-
-#seed-input {
-    width: 40vw;
-}

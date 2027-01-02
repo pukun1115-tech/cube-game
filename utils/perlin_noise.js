@@ -1,8 +1,11 @@
 export class PerlinNoise {
     /**
-     * @param {number} [seed=Math.floor(Math.random() * (2 ** 32))]
+     * @param {number | null | undefined} [seed]
      */
-    constructor(seed = Math.floor(Math.random() * (2 ** 32))) {
+    constructor(seed) {
+        if (seed === null || seed === undefined) {
+            seed = Math.floor(Math.random() * (2 ** 32));
+        }
         if (!Number.isSafeInteger(seed)) {
             throw new TypeError("seed must be a safe integer");
         }

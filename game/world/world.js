@@ -2,12 +2,9 @@ import { PerlinNoise } from "@/utils/perlin_noise.js";
 import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "@/config.js";
 import Chunk from "./chunk.js";
 
-const seedInputEl = /** @type {HTMLInputElement} */(document.getElementById("seed-input"));
-const seedOutputEl = /** @type {HTMLOutputElement} */(document.getElementById("seed-output"));
+const urlParams = new URL(window.location.href).searchParams;
 
-let seed = Number(seedInputEl.value);
-
-let pn = new PerlinNoise(seed);
+let pn = new PerlinNoise((urlParams.has("seed") ? Number(urlParams.get("seed")) : null));
 
 /**
  * @param {number} x
@@ -189,19 +186,8 @@ function generateTrees() {
     }
 }
 
-seedInputEl.addEventListener("change", () => {
-    seedOutputEl.value = seedInputEl.value;
-    pn = new PerlinNoise(Number(seedInputEl.value));
-    for (const c of chunks.values()) {
-        c.generateTerrain(pn, 0.01);
-        c.shouldRegenerateOpaqueMesh = true;
-        c.shouldRegenerateTransparentMesh = true;
-    }
-    generateTrees();
-});
-
-for (let i = -4; i <= 20; i++) {
-    for (let j = -4; j <= 20; j++) {
+for (let i = -2; i <= 2; i++) {
+    for (let j = -2; j <= 2; j++) {
         chunks.set(getChunkKey(i, j), new Chunk(i, j));
     }
 }

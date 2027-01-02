@@ -4,4 +4,4 @@ export const CHUNK_SIZE_Z = 16;
 
 export const SEA_LEVEL = 64;
 
-export const PLAYER_MOVE_SPEED = 12;
+export const PLAYER_MOVE_SPEED = 16;
