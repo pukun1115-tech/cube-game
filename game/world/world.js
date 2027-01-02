@@ -188,7 +188,7 @@ let playerChunkPos = {
     z: NaN
 };
 
-function updateChunks() {
+export function updateChunks() {
     const player = getPlayer();
     const { x: cx, z: cz } = player.chunkPos;
     if (cx !== playerChunkPos.x && cz !== playerChunkPos.z) {
