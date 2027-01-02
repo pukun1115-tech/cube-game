@@ -116,15 +116,10 @@ function plantTree(wx, wy, wz) {
 /**
  * @param {number} wx
  * @param {number} wz
- * @returns {number | -1}
  */
 function findGrassY(wx, wz) {
     for (let y = CHUNK_SIZE_Y - 1; y >= 1; y--) {
-        if (
-            getBlockAtWorld(wx, y, wz) === 2
-        ) {
-            return y;
-        }
+        if (getBlockAtWorld(wx, y, wz) === 2) { return y; }
     }
     return -1;
 }
@@ -132,7 +127,7 @@ function findGrassY(wx, wz) {
 /**
  * @param {number} x
  * @param {number} z
- * @returns {number}
+ * @returns {number} -1 ~ 1
  */
 function hash(x, z) {
     let h = Math.imul(x, 374761393) ^ Math.imul(z, 668265263);
