@@ -200,8 +200,8 @@ seedInputEl.addEventListener("change", () => {
     generateTrees();
 });
 
-for (let i = -4; i <= 4; i++) {
-    for (let j = -4; j <= 4; j++) {
+for (let i = -4; i <= 12; i++) {
+    for (let j = -4; j <= 12; j++) {
         chunks.set(getChunkKey(i, j), new Chunk(i, j));
     }
 }
