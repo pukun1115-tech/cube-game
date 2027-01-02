@@ -219,8 +219,6 @@ function updateChunks() {
             }
         }
     }
-    console.log(playerChunkPos);
-    console.log(chunks);
 }
 
 updateChunks();

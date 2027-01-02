@@ -6,6 +6,6 @@ export const HALF_CHUNK_SIZE_Z = CHUNK_SIZE_Z / 2;
 
 export const SEA_LEVEL = 64;
 
-export const CHUNK_LOAD_DISTANCE = 40;
+export const CHUNK_LOAD_DISTANCE = 4;
 
 export const PLAYER_MOVE_SPEED = 16;
