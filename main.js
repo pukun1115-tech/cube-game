@@ -1,5 +1,5 @@
 import { update, getPlayer } from "./game/game.js";
-import { getChunks } from "@/game/world/world.js";
+import { getChunks, updateChunks } from "@/game/world/world.js";
 import { glDraw, setRot } from "./render/gl/renderer.js";
 
 /**
@@ -8,6 +8,7 @@ import { glDraw, setRot } from "./render/gl/renderer.js";
  */
 function mainLoop(currentTime, lastTime) {
     update(currentTime, lastTime);
+    updateChunks();
     const player = getPlayer();
     setRot(player.rot);
     glDraw(player.pos, getChunks());
