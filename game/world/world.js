@@ -4,7 +4,6 @@ import {
     CHUNK_SIZE_Y,
     CHUNK_SIZE_Z,
     CHUNK_LOAD_DISTANCE
-
 } from "@/config.js";
 import { getPlayer } from "../game.js";
 import Chunk from "./chunk.js";
@@ -172,7 +171,7 @@ function generateTrees() {
                 const density = (pn.fbm(wx * 0.02 + 0.012, wz * 0.02 + 0.034) + 1) / 2;
                 const chance = 0.005 + density * 0.02;
 
-                if (hash(wx, wz) >= chance) continue;
+                if (hash(wx, wz) >= chance) { continue; }
 
                 const grassY = findGrassY(wx, wz);
                 if (grassY < 0 || grassY >= CHUNK_SIZE_Y - 1) { continue; }
@@ -192,34 +191,34 @@ let playerChunkPos = {
 function updateChunks() {
     const player = getPlayer();
     const { x: cx, z: cz } = player.chunkPos;
-    if (cx === playerChunkPos.x && cz === playerChunkPos.z) {
-        return;
-    }
-    playerChunkPos = { x: cx, z: cz };
-    for (const [key, c] of chunks) {
-        const centerX = c.x + 0.5;
-        const centerZ = c.z + 0.5;
-        const distSquared = (centerX - cx) ** 2 + (centerZ - cz) ** 2;
-        if (distSquared > (CHUNK_LOAD_DISTANCE ** 2)) {
-            c.removed = true;
-            chunks.delete(key);
-        }
-    }
-    for (let tx = cx - CHUNK_LOAD_DISTANCE; tx <= cx + CHUNK_LOAD_DISTANCE; tx++) {
-        for (let tz = cz - CHUNK_LOAD_DISTANCE; tz <= cz + CHUNK_LOAD_DISTANCE; tz++) {
-            const centerX = tx + 0.5;
-            const centerZ = tz + 0.5;
+    if (cx !== playerChunkPos.x && cz !== playerChunkPos.z) {
+        playerChunkPos = player.chunkPos;
+        for (const [key, c] of chunks) {
+            const centerX = c.x + 0.5;
+            const centerZ = c.z + 0.5;
             const distSquared = (centerX - cx) ** 2 + (centerZ - cz) ** 2;
-            if (distSquared <= (CHUNK_LOAD_DISTANCE ** 2)) {
-                if (!chunks.has(getChunkKey(tx, tz))) {
-                    const c = new Chunk(tx, tz);
-                    c.generateTerrain(pn, 0.005);
-                    chunks.set(getChunkKey(tx, tz), c);
+            if (distSquared > (CHUNK_LOAD_DISTANCE ** 2)) {
+                c.removed = true;
+                chunks.delete(key);
+            }
+        }
+        for (let tx = cx - CHUNK_LOAD_DISTANCE; tx <= cx + CHUNK_LOAD_DISTANCE; tx++) {
+            for (let tz = cz - CHUNK_LOAD_DISTANCE; tz <= cz + CHUNK_LOAD_DISTANCE; tz++) {
+                const centerX = tx + 0.5;
+                const centerZ = tz + 0.5;
+                const distSquared = (centerX - cx) ** 2 + (centerZ - cz) ** 2;
+                if (distSquared <= (CHUNK_LOAD_DISTANCE ** 2)) {
+                    const key = getChunkKey(tx, tz);
+                    if (!chunks.has(key)) {
+                        const c = new Chunk(tx, tz);
+                        c.generateTerrain(pn, 0.005);
+                        chunks.set(key, c);
+                    }
                 }
             }
         }
+        generateTrees();
     }
 }
 
 updateChunks();
-generateTrees();
