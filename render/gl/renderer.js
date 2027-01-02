@@ -116,7 +116,7 @@ export function glDraw(pos, chunks) {
         deg2rad(FOV),
         glCanvas.width / glCanvas.height,
         0.01,
-        512
+        1024
     );
 
     Mat4.multiply(vpMatrix, pMatrix, vMatrix);

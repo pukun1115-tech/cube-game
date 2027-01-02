@@ -10,6 +10,7 @@ export default class Chunk {
     constructor(x, z) {
         this.shouldRegenerateOpaqueMesh = true;
         this.shouldRegenerateTransparentMesh = true;
+        this.removed = false;
         this.x = x;
         this.z = z;
         this.map = this.initMap();
@@ -89,12 +90,12 @@ export default class Chunk {
             for (let z = 0; z < CHUNK_SIZE_Z; z++) {
                 const wx = this.x * CHUNK_SIZE_X + x;
                 const wz = this.z * CHUNK_SIZE_Z + z;
-                const stoneHeight = clamp((SEA_LEVEL + Math.floor(pn.fbm(wx * scale, wz * scale) * 64) + 8), 0, CHUNK_SIZE_Y - 1);
+                const stoneHeight = clamp((SEA_LEVEL + Math.floor(pn.fbm(wx * scale, wz * scale, 0, 4, 0.4, 2.5) * 64) + 8), 0, CHUNK_SIZE_Y - 1);
                 for (let y = 0; y <= stoneHeight; y++) {
                     this.setBlock(x, y, z, 3);
                 }
                 if (stoneHeight >= SEA_LEVEL - 8 && stoneHeight < SEA_LEVEL + 32) {
-                    const isSand = stoneHeight <= SEA_LEVEL + 3;
+                    const isSand = stoneHeight <= SEA_LEVEL + 2;
                     if (isSand) {
                         for (let y = stoneHeight - 2; y <= stoneHeight; y++) {
                             if (Chunk.isWithinBounds(x, y, z)) {

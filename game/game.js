@@ -1,10 +1,17 @@
 import { clamp } from "@/utils/utils.js";
 import { deg2rad } from "@/utils/rotation.js";
-import { PLAYER_MOVE_SPEED } from "@/config.js";
+import {
+    CHUNK_SIZE_X,
+    CHUNK_SIZE_Z,
+    PLAYER_MOVE_SPEED
+} from "@/config.js";
 
 const player = {
     pos: { x: -32, y: 128, z: -32 },
-    rot: { x: 60, y: 60, z: 0 }
+    rot: { x: 60, y: 60, z: 0 },
+    get chunkPos() {
+        return { x: Math.floor(this.pos.x / CHUNK_SIZE_X), z: Math.floor(this.pos.z / CHUNK_SIZE_Z) };
+    }
 };
 export function getPlayer() {
     return structuredClone(player);

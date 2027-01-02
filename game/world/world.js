@@ -1,25 +1,23 @@
 import { PerlinNoise } from "@/utils/perlin_noise.js";
-import { CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z } from "@/config.js";
+import {
+    CHUNK_SIZE_X,
+    CHUNK_SIZE_Y,
+    CHUNK_SIZE_Z,
+    CHUNK_LOAD_DISTANCE
+
+} from "@/config.js";
+import { getPlayer } from "../game.js";
 import Chunk from "./chunk.js";
 
 const urlParams = new URL(window.location.href).searchParams;
 
-let pn = new PerlinNoise((urlParams.has("seed") ? Number(urlParams.get("seed")) : null));
+let pn = new PerlinNoise(urlParams.has("seed") ? Number(urlParams.get("seed")) : null);
 
-/**
- * @param {number} x
- * @param {number} z
- * @returns {string}
- */
-export function getChunkKey(x, z) {
+export function getChunkKey(/** @type {number} */x, /** @type {number} */z) {
     return `${x}_${z}`;
 }
 
-/**
- * @param {string} key
- * @returns {{ x: number, z: number }}
- */
-export function parseChunkKey(key) {
+export function parseChunkKey(/** @type {string} */key) {
     const [sx, sz] = key.split("_");
     return { x: Number(sx), z: Number(sz) };
 }
@@ -186,12 +184,44 @@ function generateTrees() {
     }
 }
 
-for (let i = -2; i <= 2; i++) {
-    for (let j = -2; j <= 2; j++) {
-        chunks.set(getChunkKey(i, j), new Chunk(i, j));
+let playerChunkPos = {
+    x: NaN,
+    z: NaN
+};
+
+function updateChunks() {
+    const player = getPlayer();
+    const { x: cx, z: cz } = player.chunkPos;
+    if (cx === playerChunkPos.x && cz === playerChunkPos.z) {
+        return;
     }
+    playerChunkPos = { x: cx, z: cz };
+    for (const [key, c] of chunks) {
+        const centerX = c.x + 0.5;
+        const centerZ = c.z + 0.5;
+        const distSquared = (centerX - cx) ** 2 + (centerZ - cz) ** 2;
+        if (distSquared > (CHUNK_LOAD_DISTANCE ** 2)) {
+            c.removed = true;
+            chunks.delete(key);
+        }
+    }
+    for (let tx = cx - CHUNK_LOAD_DISTANCE; tx <= cx + CHUNK_LOAD_DISTANCE; tx++) {
+        for (let tz = cz - CHUNK_LOAD_DISTANCE; tz <= cz + CHUNK_LOAD_DISTANCE; tz++) {
+            const centerX = tx + 0.5;
+            const centerZ = tz + 0.5;
+            const distSquared = (centerX - cx) ** 2 + (centerZ - cz) ** 2;
+            if (distSquared <= (CHUNK_LOAD_DISTANCE ** 2)) {
+                if (!chunks.has(getChunkKey(tx, tz))) {
+                    const c = new Chunk(tx, tz);
+                    c.generateTerrain(pn, 0.005);
+                    chunks.set(getChunkKey(tx, tz), c);
+                }
+            }
+        }
+    }
+    console.log(playerChunkPos);
+    console.log(chunks);
 }
-for (const c of chunks.values()) {
-    c.generateTerrain(pn, 0.01);
-}
+
+updateChunks();
 generateTrees();
